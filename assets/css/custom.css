@@ -30,6 +30,19 @@ body { -webkit-font-smoothing: antialiased; }
 .bnav.active { color: var(--brand); }
 .bnav.active i, .bnav.active svg { transform: translateY(-1px); }
 
+/* زر بطاقة القطة: برتقالي ذهبي مميّز بجانب زر الحجز */
+.card-fab, .card-btn {
+  background: linear-gradient(135deg, #FFB020 0%, #F7931E 45%, #E8590C 100%);
+  box-shadow: 0 10px 22px -8px rgba(232, 89, 12, .65);
+}
+.card-btn:hover { box-shadow: 0 12px 26px -8px rgba(232, 89, 12, .8); filter: brightness(1.05); }
+.card-fab::after {
+  content: "🐾"; position: absolute; top: -4px; inset-inline-end: -6px;
+  width: 22px; height: 22px; border-radius: 999px; background: #fff; font-size: 11px;
+  display: grid; place-items: center; box-shadow: 0 2px 6px rgba(11, 46, 89, .25);
+}
+.bnav.active .card-fab { transform: none; }
+
 /* إظهار المحتوى تدريجياً عند التمرير (فقط إذا كان JavaScript يعمل) */
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
 .js .reveal.is-visible { opacity: 1; transform: none; }

@@ -814,7 +814,7 @@ function initNav() {
   $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => { $('#mobileMenu').classList.add('hidden'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }));
 
   if ('IntersectionObserver' in window) {
-    const ids = ['home', 'doctor', 'services', 'booking', 'shop', 'pet-profile', 'gallery', 'blog', 'contact'];
+    const ids = ['home', 'doctor', 'services', 'booking', 'cat-card', 'pet-profile', 'gallery', 'blog', 'contact'];
     const obs = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       $$('.nav-link, .bnav').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));

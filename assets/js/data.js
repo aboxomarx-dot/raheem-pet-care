@@ -122,7 +122,7 @@ const EN = {
   'footer.links': 'Quick links', 'footer.services': 'Services', 'footer.rights': 'All rights reserved.',
   'footer.made': 'Made with love for pets 🐾',
   'float.call': 'Call now', 'float.wa': 'Emergency WhatsApp', 'float.sos': 'SOS',
-  'bnav.book': 'Book', 'bnav.contact': 'Contact', 'bnav.wa': 'WhatsApp',
+  'bnav.book': 'Book', 'bnav.contact': 'Contact', 'bnav.wa': 'WhatsApp', 'bnav.card': 'Cat card',
   'cart.title': 'Shopping cart', 'cart.method': 'Delivery method', 'cart.pickup': 'Clinic pickup', 'cart.free': 'Free',
   'cart.delivery': 'Delivery in Amman', 'ph.address': 'Street, building no., nearest landmark',
   'cart.subtotal': 'Subtotal', 'cart.fee': 'Delivery fee', 'cart.total': 'Total', 'cart.checkout': 'Order via WhatsApp',
