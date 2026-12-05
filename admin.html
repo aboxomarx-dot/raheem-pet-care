@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>لوحة الإدارة | مركز رحيم البيطري</title>
-  <link rel="icon" href="images/logo.jpg">
+  <link rel="icon" href="images/icons/admin-192.png" type="image/png">
+  <link rel="manifest" href="admin.webmanifest">
+  <meta name="theme-color" content="#0B2E59">
+  <link rel="apple-touch-icon" href="images/icons/admin-192.png">
+  <meta name="apple-mobile-web-app-title" content="إدارة رحيم">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <script>
@@ -20,9 +24,12 @@
 <header class="bg-brand-navy text-white">
   <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
     <a href="index.html" class="flex items-center gap-2 min-w-0"><img src="images/logo.jpg" alt="" class="w-10 h-10 rounded-full bg-white"><b class="truncate">لوحة إدارة مركز رحيم البيطري</b></a>
+    <div class="flex items-center gap-2 shrink-0">
+    <button id="installBtn" type="button" class="hidden h-9 px-3 rounded-lg bg-sun text-brand-navy font-extrabold text-sm">⬇ تثبيت كتطبيق</button>
     <div id="userBox" class="hidden items-center gap-2 text-sm">
       <span id="userEmail" class="hidden sm:inline text-white/70"></span>
       <button id="logoutBtn" class="h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 font-bold">خروج</button>
+    </div>
     </div>
   </div>
 </header>
@@ -113,12 +120,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="assets/catcard/qrcode.js?v=15"></script>
-<script src="assets/catcard/logo-data.js?v=15"></script>
-<script src="assets/catcard/font-data.js?v=15"></script>
-<script src="assets/catcard/catcard.js?v=15"></script>
-<script src="assets/js/config.js?v=15"></script>
-<script src="assets/js/data.js?v=15"></script>
+<script src="assets/catcard/qrcode.js?v=16"></script>
+<script src="assets/catcard/logo-data.js?v=16"></script>
+<script src="assets/catcard/font-data.js?v=16"></script>
+<script src="assets/catcard/catcard.js?v=16"></script>
+<script src="assets/js/config.js?v=16"></script>
+<script src="assets/js/data.js?v=16"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -350,6 +357,18 @@ $('#cePdfBoth').addEventListener('click', () => cePdf('both'));
 $('#cePdfFront').addEventListener('click', () => cePdf('front'));
 $('#cePdfBack').addEventListener('click', () => cePdf('back'));
 $('#ceSave').addEventListener('click', async () => { if (await ceSave(false)) { $('#ceMsg').textContent = '✓ حُفظت التعديلات.'; load(); } });
+
+/* تثبيت لوحة الإدارة كتطبيق على ويندوز / الجوال */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').classList.remove('hidden'); });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').classList.add('hidden'); });
+$('#installBtn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  await installEvt.userChoice;
+  installEvt = null; $('#installBtn').classList.add('hidden');
+});
 </script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 /* Service Worker — مركز رحيم البيطري
    يجعل الموقع والتطبيق يفتحان بسرعة ويعملان دون إنترنت (عرض المعلومات فقط؛ الحجز يحتاج اتصالاً).
    غيّر رقم VERSION عند كل تحديث للملفات. */
-const VERSION = 'raheem-v15';
+const VERSION = 'raheem-v16';
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest',
-  'assets/css/custom.css?v=15', 'assets/js/config.js?v=15', 'assets/js/db.js?v=15', 'assets/js/data.js?v=15', 'assets/js/app.js?v=15',
+  'assets/css/custom.css?v=16', 'assets/js/config.js?v=16', 'assets/js/db.js?v=16', 'assets/js/data.js?v=16', 'assets/js/app.js?v=16',
   'images/logo.jpg', 'images/icons/icon-192.png', 'images/icons/icon-512.png',
   'images/clinic-front.jpg', 'images/waiting-area.jpg'
 ];
@@ -25,9 +25,14 @@ self.addEventListener('fetch', e => {
   if (/supabase\.co|google\.com|googleapis\.com\/maps|wa\.me/.test(url.hostname)) return;
 
   // الصفحات: الشبكة أولاً ثم النسخة المحفوظة
+  // كل صفحة تُحفظ باسمها حتى لا تحلّ لوحة الإدارة أو صفحة الخصوصية محلّ الصفحة الرئيسية
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return res; })
-      .catch(() => caches.match('index.html')));
+    const page = /\/(admin|privacy)\.html$/.exec(url.pathname);
+    const key = page ? page[1] + '.html' : 'index.html';
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(key, copy)); }
+      return res;
+    }).catch(() => caches.match(key).then(r => r || caches.match('index.html'))));
     return;
   }
 
