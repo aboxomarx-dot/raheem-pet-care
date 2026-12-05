@@ -237,7 +237,7 @@ const contact = p => `<a href="tel:${esc(p)}" class="h-9 px-3 rounded-lg bg-bran
 const row = {
   bookings: b => `<article class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
     <div class="w-36"><b class="block text-brand-navy">${fmtTime(b.booking_time)}</b><span class="text-xs text-slate-500">${fmtDate(b.booking_date)}</span></div>
-    <div class="flex-1 min-w-[200px]"><b class="text-brand-navy">${esc(svcName(b.service))}</b> <span class="text-xs text-slate-400" dir="ltr">${esc(b.ref)}</span>
+    <div class="flex-1 min-w-[200px]"><b class="text-brand-navy">${esc((b.services && b.services.length ? b.services : [b.service]).map(svcName).join(' + '))}</b>${b.services && b.services.length > 1 ? ` <span class="rounded-full bg-sun/30 text-amber-700 text-xs font-bold px-2 py-0.5">${b.services.length} خدمات</span>` : ''} <span class="text-xs text-slate-400" dir="ltr">${esc(b.ref)}</span>
       <div class="text-sm text-slate-600">${esc(b.owner_name)} · ${PET[b.pet_type] || ''}${b.pet_name ? ' (' + esc(b.pet_name) + ')' : ''}</div>
       ${b.notes ? `<div class="text-sm text-slate-500 mt-1">📝 ${esc(b.notes)}</div>` : ''}</div>
     <div class="flex flex-wrap gap-2 items-center"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${ST_CLS[b.status]}">${STATUS.bookings[b.status]}</span>${select('bookings', b.id, 'status', b.status)}${contact(b.phone)}</div></article>`,

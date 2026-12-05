@@ -28,6 +28,8 @@ create table if not exists public.bookings (
 create unique index if not exists bookings_slot_unique
   on public.bookings (booking_date, booking_time) where status <> 'cancelled';
 create index if not exists bookings_date_idx on public.bookings (booking_date);
+-- عدة خدمات في الحجز الواحد (من التطبيق). العمود service يبقى الخدمة الأولى للتوافق.
+alter table public.bookings add column if not exists services text[] check (services is null or (cardinality(services) between 1 and 6 and services <@ array['checkup','vaccination','surgery','grooming','boarding','dental']::text[]));
 
 -- ---------- 2) طلبات المتجر ----------
 create table if not exists public.orders (
