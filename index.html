@@ -62,7 +62,7 @@
       img.classList.add('is-placeholder');
     }
   </script>
-  <link rel="stylesheet" href="assets/css/custom.css?v=14">
+  <link rel="stylesheet" href="assets/css/custom.css?v=15">
 
   <!-- بيانات منظمة لمحركات البحث (عدّل القيم الحقيقية) -->
   <script type="application/ld+json">
@@ -133,8 +133,8 @@
         <button id="langToggle" type="button" class="h-10 px-2.5 sm:px-3 rounded-xl border border-slate-200 hover:border-brand hover:text-brand font-bold text-sm flex items-center gap-1.5 transition" aria-label="Switch language">
           <i data-lucide="globe" class="w-4 h-4 hidden sm:block"></i><span id="langLabel">EN</span>
         </button>
-        <a href="#cat-card" class="card-btn hidden sm:inline-flex items-center gap-2 h-10 px-3 lg:px-4 rounded-xl text-white font-bold transition hover:-translate-y-0.5" data-i18n-aria="nav.card" aria-label="بطاقة القطة">
-          <i data-lucide="id-card" class="w-4 h-4"></i><span class="hidden lg:inline" data-i18n="nav.card">بطاقة القطة</span>
+        <a href="#cat-card" class="card-btn hidden sm:inline-flex items-center gap-2 h-10 px-3 lg:px-4 rounded-xl text-white font-bold transition hover:-translate-y-0.5" data-i18n-aria="nav.card" aria-label="أصدر بطاقة لقطتك">
+          <i data-lucide="id-card" class="w-4 h-4"></i><span class="hidden lg:inline" data-i18n="nav.card">أصدر بطاقة لقطتك</span>
         </a>
         <a href="#booking" class="hidden sm:inline-flex items-center gap-2 h-10 px-4 lg:px-5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold shadow-glow transition">
           <i data-lucide="calendar-check" class="w-4 h-4"></i><span data-i18n="nav.book">احجز موعداً الآن</span>
@@ -152,7 +152,7 @@
         <li><a href="#services" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.services">خدماتنا</a></li>
         <li><a href="#doctor" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.doctor">طبيبنا</a></li>
         <li><a href="#pet-profile" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.profile">ملف حيوانك</a></li>
-        <li><a href="#cat-card" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.card">بطاقة القطة</a></li>
+        <li><a href="#cat-card" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.card">أصدر بطاقة لقطتك</a></li>
         <li><a href="#gallery" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.gallery">المعرض</a></li>
         <li><a href="#blog" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.blog">المدونة</a></li>
         <li><a href="#contact" class="nav-link block px-3 py-2.5 rounded-lg" data-i18n="nav.contact">تواصل معنا</a></li>
@@ -724,7 +724,7 @@
         <li><a href="#doctor" class="hover:text-sun" data-i18n="nav.doctor">د. أحمد الرعود</a></li>
         <li><a href="#booking" class="hover:text-sun" data-i18n="nav.book">احجز موعداً الآن</a></li>
         <li><a href="#pet-profile" class="hover:text-sun" data-i18n="nav.profile">ملف حيوانك</a></li>
-        <li><a href="#cat-card" class="hover:text-sun" data-i18n="nav.card">بطاقة هوية القطة</a></li>
+        <li><a href="#cat-card" class="hover:text-sun" data-i18n="nav.card">أصدر بطاقة لقطتك</a></li>
         <li><a href="#blog" class="hover:text-sun" data-i18n="nav.blog">المدونة</a></li>
       </ul>
     </div>
@@ -754,9 +754,9 @@
       <span class="absolute -top-5 w-[52px] h-[52px] rounded-full bg-brand text-white grid place-items-center shadow-glow ring-4 ring-white"><i data-lucide="calendar-plus" class="w-6 h-6"></i></span>
       <span data-i18n="bnav.book">احجز</span>
     </a>
-    <a href="#cat-card" class="bnav relative flex flex-col items-center justify-end pb-2 gap-1 text-tang">
+    <a href="#cat-card" class="bnav relative flex flex-col items-center justify-end pb-1 gap-1 text-tang">
       <span class="card-fab absolute -top-5 w-[52px] h-[52px] rounded-full text-white grid place-items-center ring-4 ring-white"><i data-lucide="id-card" class="w-6 h-6"></i></span>
-      <span class="whitespace-nowrap" data-i18n="bnav.card">بطاقة القطة</span>
+      <span class="text-[10px] leading-[1.15] text-center" data-i18n="bnav.card">أصدر بطاقة<br>لقطتك</span>
     </a>
     <a href="#contact" class="bnav flex flex-col items-center justify-center gap-1"><i data-lucide="map-pin" class="w-5 h-5"></i><span data-i18n="bnav.contact">تواصل</span></a>
     <a href="#" data-wa-emergency class="flex flex-col items-center justify-center gap-1 text-[#1a9e4b]"><i data-lucide="message-circle" class="w-5 h-5"></i><span data-i18n="bnav.wa">واتساب</span></a>
@@ -803,9 +803,9 @@
 <!-- أيقونات Lucide -->
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/js/config.js?v=14"></script>
-<script src="assets/js/db.js?v=14"></script>
-<script src="assets/js/data.js?v=14"></script>
-<script src="assets/js/app.js?v=14"></script>
+<script src="assets/js/config.js?v=15"></script>
+<script src="assets/js/db.js?v=15"></script>
+<script src="assets/js/data.js?v=15"></script>
+<script src="assets/js/app.js?v=15"></script>
 </body>
 </html>
