@@ -125,7 +125,24 @@ const EN = {
   'bnav.book': 'Book', 'bnav.contact': 'Contact', 'bnav.wa': 'WhatsApp',
   'cart.title': 'Shopping cart', 'cart.method': 'Delivery method', 'cart.pickup': 'Clinic pickup', 'cart.free': 'Free',
   'cart.delivery': 'Delivery in Amman', 'ph.address': 'Street, building no., nearest landmark',
-  'cart.subtotal': 'Subtotal', 'cart.fee': 'Delivery fee', 'cart.total': 'Total', 'cart.checkout': 'Order via WhatsApp'
+  'cart.subtotal': 'Subtotal', 'cart.fee': 'Delivery fee', 'cart.total': 'Total', 'cart.checkout': 'Order via WhatsApp',
+  'nav.card': 'Cat ID card',
+  'cc.kicker': 'New at Raheem 🐾', 'cc.title': 'An official ID card for your cat',
+  'cc.text': 'A premium bank-card-sized ID with your cat\'s photo, name and details. Fill in the request and upload a photo — we prepare the card and contact you for pickup.',
+  'cc.s1': 'Photo & name', 'cc.s2': 'Cat details', 'cc.s3': 'Owner details',
+  'cc.photoTitle': 'Your cat\'s photo', 'cc.photoPick': 'Choose a photo', 'cc.photoTips': 'Tips for a great photo:',
+  'cc.tip1': '• Hold the phone upright with your cat\'s face in the centre.', 'cc.tip2': '• Good light and a simple background.',
+  'cc.tip3': '• Tap the photo again to change it.', 'cc.errPhoto': 'Please choose a photo of your cat.',
+  'cc.nameAr': 'Cat\'s name in Arabic *', 'cc.nameEn': 'Cat\'s name in English *', 'cc.errReq': 'This field is required.',
+  'cc.errEn': 'Write the name in English letters.', 'cc.titleLbl': 'A fun title for your cat (optional)',
+  'cc.detailsTitle': 'Cat details', 'cc.breed': 'Breed *', 'cc.sex': 'Sex *', 'cc.male': 'Male ♂', 'cc.female': 'Female ♀',
+  'cc.errSex': 'Choose the sex.', 'cc.dob': 'Date of birth (approx.)', 'cc.pob': 'Place of birth', 'cc.color': 'Coat colour',
+  'cc.eyes': 'Eye colour', 'cc.food': 'Favourite treat', 'cc.hobby': 'Hobby',
+  'cc.bilingual': '💡 You can write in Arabic, English or both, like the examples.',
+  'cc.city': 'City', 'cc.notes': 'Notes for the clinic (optional)', 'cc.submit': 'Send card request',
+  'cc.sampleAlt': 'Sample cat ID card', 'cc.sample': 'Sample card (front side)', 'cc.whatTitle': 'What\'s on the card?',
+  'cc.what1': '✓ Your cat\'s photo and name in Arabic and English', 'cc.what2': '✓ Breed, sex, date of birth and colours',
+  'cc.what3': '✓ A unique ID number and owner contact details', 'cc.what4': '✓ Professionally printed on durable PVC'
 };
 
 /* ---------- 3) نصوص الواجهة المولّدة بالبرمجة ---------- */
@@ -187,6 +204,10 @@ const UI = {
     'wa.general': 'مرحباً مركز رحيم البيطري، لدي استفسار:',
     'cal.bookingTitle': 'موعد في مركز رحيم البيطري',
     'cal.vaxTitle': 'تطعيم {v} — {n}',
+    'cc.successTitle': 'وصل طلب البطاقة بنجاح! 🐾', 'cc.successText': 'سنجهّز بطاقة {n} ونتواصل معك على رقمك لتحديد موعد الاستلام.',
+    'cc.offlineText': 'تعذّر الإرسال الآن. أرسل الطلب عبر واتساب وسنكمله معك.', 'cc.ref': 'رقم الطلب', 'cc.cat': 'القطة',
+    'cc.sendWa': 'إرسال تأكيد عبر واتساب', 'cc.waIntro': 'مرحباً مركز رحيم البيطري، أرسلت طلب بطاقة هوية لقطتي 🐾',
+    'cc.photoErr': 'تعذّر قراءة الصورة، جرّب صورة أخرى.', 'cc.sending': 'جارٍ الإرسال…', 'cc.retry': 'تعذّر الإرسال، تحقق من الإنترنت وحاول مجدداً.',
     'lang.label': 'EN'
   },
   en: {
@@ -246,6 +267,10 @@ const UI = {
     'wa.general': 'Hello Raheem Pet Care Center, I have a question:',
     'cal.bookingTitle': 'Appointment at Raheem Pet Care Center',
     'cal.vaxTitle': '{v} vaccine — {n}',
+    'cc.successTitle': 'Card request received! 🐾', 'cc.successText': 'We\'ll prepare {n}\'s card and call you to arrange pickup.',
+    'cc.offlineText': 'We couldn\'t send it right now. Send the request via WhatsApp and we\'ll complete it with you.', 'cc.ref': 'Request no.', 'cc.cat': 'Cat',
+    'cc.sendWa': 'Send confirmation via WhatsApp', 'cc.waIntro': 'Hello Raheem Pet Care Center, I sent an ID card request for my cat 🐾',
+    'cc.photoErr': 'Couldn\'t read the photo, try another one.', 'cc.sending': 'Sending…', 'cc.retry': 'Couldn\'t send — check your connection and try again.',
     'lang.label': 'عربي'
   }
 };

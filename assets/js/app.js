@@ -942,6 +942,150 @@ function bindEvents() {
   });
 }
 
+/* ======================= طلب بطاقة هوية القطة ======================= */
+const cc = { step: 1, sex: null, photo: null };
+
+function ccShowStep(n) {
+  cc.step = n;
+  $$('[data-cc-panel]').forEach(p => p.classList.toggle('hidden', Number(p.dataset.ccPanel) !== n));
+  $$('[data-cc-ind]').forEach(li => {
+    const i = Number(li.dataset.ccInd);
+    li.querySelector('.bg-brand').style.width = i <= n ? '100%' : '0';
+    const lbl = li.querySelector('span.block');
+    lbl.classList.toggle('text-brand', i === n); lbl.classList.toggle('text-brand-navy', i < n); lbl.classList.toggle('text-slate-400', i > n);
+  });
+  $('#ccPrev').classList.toggle('hidden', n === 1);
+  $('#ccNext').classList.toggle('hidden', n === 3);
+  $('#ccSubmit').classList.toggle('hidden', n !== 3);
+}
+
+function ccRenderSex() {
+  $$('[data-cc-sex]').forEach(b => {
+    const on = b.dataset.ccSex === cc.sex;
+    b.classList.toggle('border-brand', on); b.classList.toggle('bg-brand/10', on); b.classList.toggle('text-brand', on);
+    b.classList.toggle('border-slate-200', !on); b.classList.toggle('text-slate-600', !on);
+    b.setAttribute('aria-pressed', on);
+  });
+}
+
+const ccErr = (key, on, input) => {
+  const el = $(`[data-cc-error="${key}"]`); el && el.classList.toggle('hidden', !on);
+  if (input) $(input).classList.toggle('border-red-400', on);
+  return !on;
+};
+const ccVal = id => $(id).value.trim();
+
+function ccValidate(n) {
+  let ok = true;
+  if (n === 1) {
+    ok = ccErr('photo', !cc.photo) & ok;
+    ok = ccErr('nameAr', ccVal('#ccNameAr').length < 1, '#ccNameAr') & ok;
+    ok = ccErr('nameEn', !/^[A-Za-z][A-Za-z .'-]{0,15}$/.test(ccVal('#ccNameEn')), '#ccNameEn') & ok;
+  }
+  if (n === 2) {
+    ok = ccErr('breed', ccVal('#ccBreed').length < 1, '#ccBreed') & ok;
+    ok = ccErr('sex', !cc.sex) & ok;
+  }
+  if (n === 3) {
+    ok = ccErr('owner', ccVal('#ccOwner').length < 2, '#ccOwner') & ok;
+    ok = ccErr('phone', !validPhone($('#ccPhone').value), '#ccPhone') & ok;
+  }
+  return !!ok;
+}
+
+/* تصغير الصورة إلى JPEG خفيف (أطول ضلع 1100 بكسل) قبل إرسالها */
+function ccReadPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const s = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(im, 0, 0, cv.width, cv.height);
+      let q = 0.86, data = cv.toDataURL('image/jpeg', q);
+      while (data.length > 1400000 && q > 0.4) { q -= 0.12; data = cv.toDataURL('image/jpeg', q); }
+      resolve(data);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    im.src = url;
+  });
+}
+
+const ccRef = () => {
+  const d = new Date();
+  return `RPC-${String(d.getFullYear()).slice(-2)}${pad(d.getMonth() + 1)}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+};
+
+async function submitCardRequest(e) {
+  e.preventDefault();
+  for (const s of [1, 2, 3]) if (!ccValidate(s)) { ccShowStep(s); return; }
+  const btn = $('#ccSubmit'); if (btn.disabled) return;
+  const opt = v => v || null;
+  const req = {
+    cat_name_ar: ccVal('#ccNameAr'), cat_name_en: ccVal('#ccNameEn').toUpperCase(), title: opt(ccVal('#ccTitle')),
+    breed: ccVal('#ccBreed'), sex: cc.sex, birth_date: opt($('#ccDob').value), birth_place: opt(ccVal('#ccPob')),
+    color: opt(ccVal('#ccColor')), eye_color: opt(ccVal('#ccEyes')), favorite_food: opt(ccVal('#ccFood')), hobby: opt(ccVal('#ccHobby')),
+    owner_name: ccVal('#ccOwner'), phone: normPhone($('#ccPhone').value), city: opt(ccVal('#ccCity')), notes: opt(ccVal('#ccNotes')),
+    photo: cc.photo
+  };
+  btn.disabled = true; btn.classList.add('opacity-60');
+  const label = btn.querySelector('span'); const oldLabel = label.innerHTML; label.textContent = t('cc.sending');
+  let res = { ok: false, offline: !DB.enabled };
+  for (let i = 0; i < 3 && DB.enabled; i++) {
+    req.ref = ccRef();
+    try { res = await DB.createCardRequest(req); } catch (err) { res = { ok: false }; }
+    if (!res.conflict) break;
+  }
+  btn.disabled = false; btn.classList.remove('opacity-60'); label.innerHTML = oldLabel;
+  if (!res.ok && !res.offline) { toast(t('cc.retry'), 'err'); return; }
+
+  const sexTxt = cc.sex === 'female' ? t('pp.female') : t('pp.male');
+  const waText = [t('cc.waIntro'), '', res.ok ? `• ${t('cc.ref')}: ${req.ref}` : null,
+    `• ${t('cc.cat')}: ${req.cat_name_ar} (${req.cat_name_en}) — ${req.breed}, ${sexTxt}`,
+    `• ${t('bk.owner')}: ${req.owner_name}`, `• ${t('bk.phone')}: ${req.phone}`].filter(Boolean).join('\n');
+  const row = (k, v) => `<div class="flex justify-between gap-4 py-1.5 border-b border-wood/40 last:border-0"><dt class="text-slate-500">${t(k)}</dt><dd class="font-bold text-brand-navy text-end">${esc(v)}</dd></div>`;
+  openModal(`
+    <div class="p-6 sm:p-8 text-center">
+      <img src="${cc.photo}" alt="" class="mx-auto w-24 h-32 object-cover rounded-2xl shadow-lg ring-4 ring-sun">
+      <h3 class="mt-4 text-2xl font-black text-brand-navy">${res.ok ? t('cc.successTitle') : t('bk.successTitle')}</h3>
+      <p class="mt-2 text-slate-600">${res.ok ? esc(t('cc.successText', { n: req.cat_name_ar })) : t('cc.offlineText')}</p>
+      <dl class="mt-5 rounded-2xl bg-sand p-4 text-start text-sm">
+        ${res.ok ? row('cc.ref', req.ref) : ''}${row('cc.cat', `${req.cat_name_ar} · ${req.cat_name_en}`)}${row('bk.owner', req.owner_name)}${row('bk.phone', req.phone)}
+      </dl>
+      <a href="${waLink(waText)}" target="_blank" rel="noopener" class="mt-6 h-12 w-full rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold inline-flex items-center justify-center gap-2"><i data-lucide="message-circle" class="w-5 h-5"></i>${t('cc.sendWa')}</a>
+      <button type="button" data-close-modal class="mt-4 text-sm font-bold text-slate-500 hover:text-brand">${t('bk.close')}</button>
+    </div>`);
+  if (res.ok) {
+    $('#cardForm').reset(); cc.sex = null; cc.photo = null;
+    $('#ccPhotoPreview').classList.add('hidden'); $('#ccPhotoEmpty').classList.remove('hidden');
+    ccRenderSex(); ccShowStep(1);
+  }
+}
+
+function initCatCard() {
+  if (!$('#cardForm')) return;
+  $('#ccPhoto').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      cc.photo = await ccReadPhoto(f);
+      $('#ccPhotoPreview').src = cc.photo; $('#ccPhotoPreview').classList.remove('hidden'); $('#ccPhotoEmpty').classList.add('hidden');
+      ccErr('photo', false);
+    } catch (err) { toast(t('cc.photoErr'), 'err'); }
+    e.target.value = '';
+  });
+  $('#ccNameEn').addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); });
+  $$('[data-cc-sex]').forEach(b => b.addEventListener('click', () => { cc.sex = b.dataset.ccSex; ccRenderSex(); ccErr('sex', false); }));
+  $('#ccNext').addEventListener('click', () => { if (ccValidate(cc.step)) { ccShowStep(cc.step + 1); $('#cardForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('#ccPrev').addEventListener('click', () => ccShowStep(Math.max(1, cc.step - 1)));
+  $('#cardForm').addEventListener('submit', submitCardRequest);
+  $('#ccDob').max = toISO(today());
+  ccRenderSex(); ccShowStep(1);
+}
+
 /* ======================= التشغيل ======================= */
 function renderAll() {
   renderLinks(); renderHours(); renderServices(); renderBookingAll(); showStep(bk.step);
@@ -951,7 +1095,7 @@ function renderAll() {
 
 document.addEventListener('DOMContentLoaded', () => {
   $('#year').textContent = new Date().getFullYear();
-  bindEvents(); initNav();
+  bindEvents(); initNav(); initCatCard();
   setLang(LANG);
   setInterval(renderHours, 60000);
   sendDueNotifications(false);

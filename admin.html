@@ -47,15 +47,17 @@
 
   <!-- اللوحة -->
   <section id="dashView" class="hidden">
-    <div class="grid grid-cols-3 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="bg-white rounded-2xl p-4 shadow-sm"><span class="text-xs text-slate-500">حجوزات اليوم</span><b id="stToday" class="block text-2xl text-brand-navy">0</b></div>
       <div class="bg-white rounded-2xl p-4 shadow-sm"><span class="text-xs text-slate-500">بانتظار التأكيد</span><b id="stPending" class="block text-2xl text-tang">0</b></div>
       <div class="bg-white rounded-2xl p-4 shadow-sm"><span class="text-xs text-slate-500">رسائل غير مقروءة</span><b id="stMsgs" class="block text-2xl text-leaf">0</b></div>
+      <button type="button" data-goto="cards" class="bg-white rounded-2xl p-4 shadow-sm text-start hover:ring-2 hover:ring-brand"><span class="text-xs text-slate-500">طلبات بطاقات جديدة 🐾</span><b id="stCards" class="block text-2xl text-brand">0</b></button>
     </div>
 
     <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-      <nav class="flex gap-2" id="tabs">
+      <nav class="flex flex-wrap gap-2" id="tabs">
         <button data-tab="bookings" class="tab h-10 px-4 rounded-xl font-bold">الحجوزات</button>
+        <button data-tab="cards" class="tab h-10 px-4 rounded-xl font-bold">بطاقات القطط <span id="cardsBadge" class="hidden ms-1 rounded-full bg-tang text-white text-xs px-2 py-0.5"></span></button>
         <button data-tab="messages" class="tab h-10 px-4 rounded-xl font-bold">الرسائل</button>
       </nav>
       <div class="flex flex-wrap gap-2 items-center">
@@ -69,9 +71,54 @@
   </section>
 </main>
 
+<!-- محرّر البطاقة: معاينة وتعديل ثم PDF -->
+<div id="cardEditor" class="hidden fixed inset-0 z-50 bg-brand-navy/70 backdrop-blur-sm overflow-y-auto" role="dialog" aria-modal="true">
+  <div class="min-h-full flex items-start justify-center p-3 sm:p-6">
+    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3 bg-brand-navy text-white">
+        <div class="min-w-0"><b class="block truncate" id="ceTitle">بطاقة القطة</b><span class="text-xs text-white/70" id="ceSub"></span></div>
+        <button type="button" data-ce-close class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-xl" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="grid lg:grid-cols-5 gap-5 p-4 sm:p-6">
+        <div class="lg:col-span-3 space-y-4 min-w-0">
+          <div><span class="text-sm font-bold text-slate-500">الوجه الأمامي</span><div class="ce-wrap mt-1" id="ceFront"></div></div>
+          <div><span class="text-sm font-bold text-slate-500">الوجه الخلفي</span><div class="ce-wrap mt-1" id="ceBack"></div></div>
+          <p class="text-xs text-slate-500 leading-6">الملف بمقاس بطاقة CR80 ‏(85.6 × 54 مم) بدقة 300 DPI. عند الطباعة على Magicard اختر: حجم CR80، اتجاه أفقي، المقياس 100%، بلا هوامش.</p>
+        </div>
+        <div class="lg:col-span-2 min-w-0">
+          <div class="rounded-2xl bg-sand p-4">
+            <b class="text-brand-navy text-sm">صورة القطة</b>
+            <label class="mt-2 grid grid-cols-[60px_1fr] items-center gap-2 text-sm text-slate-600">تكبير<input type="range" data-ce="zoom" min="1" max="3" step="0.01"></label>
+            <label class="grid grid-cols-[60px_1fr] items-center gap-2 text-sm text-slate-600">أفقي<input type="range" data-ce="px" min="-40" max="40" step="0.5"></label>
+            <label class="grid grid-cols-[60px_1fr] items-center gap-2 text-sm text-slate-600">عمودي<input type="range" data-ce="py" min="-40" max="40" step="0.5"></label>
+          </div>
+          <div id="ceFields" class="mt-4 grid grid-cols-2 gap-x-3 gap-y-2"></div>
+          <div class="mt-5 grid grid-cols-2 gap-2">
+            <button type="button" id="cePdfBoth" class="col-span-2 h-12 rounded-xl bg-brand hover:bg-brand-dark text-white font-extrabold">⬇ تنزيل PDF (الوجهان)</button>
+            <button type="button" id="cePdfFront" class="h-11 rounded-xl border-2 border-brand text-brand font-bold hover:bg-brand/5">PDF الوجه فقط</button>
+            <button type="button" id="cePdfBack" class="h-11 rounded-xl border-2 border-brand text-brand font-bold hover:bg-brand/5">PDF الظهر فقط</button>
+            <button type="button" id="ceSave" class="col-span-2 h-11 rounded-xl bg-brand-navy text-white font-bold">حفظ التعديلات</button>
+          </div>
+          <p id="ceMsg" class="mt-3 text-sm text-center text-slate-500 min-h-[1.5rem]"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .ce-wrap { position: relative; width: 100%; aspect-ratio: 1012 / 638; border-radius: 3.6%/5.8%; overflow: hidden; box-shadow: 0 14px 30px -10px rgba(11,46,89,.5); direction: ltr; }
+  .ce-wrap > .card { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .ce-wrap .card img { max-width: none; }
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="assets/js/config.js?v=12"></script>
-<script src="assets/js/data.js?v=12"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="assets/catcard/qrcode.js?v=13"></script>
+<script src="assets/catcard/logo-data.js?v=13"></script>
+<script src="assets/catcard/font-data.js?v=13"></script>
+<script src="assets/catcard/catcard.js?v=13"></script>
+<script src="assets/js/config.js?v=13"></script>
+<script src="assets/js/data.js?v=13"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -82,10 +129,12 @@ const show = id => ['notConfigured', 'loginView', 'dashView'].forEach(v => $('#'
 const STATUS = {
   bookings: { pending: 'بانتظار التأكيد', confirmed: 'مؤكد', done: 'تم', cancelled: 'ملغى' },
   orders: { new: 'جديد', preparing: 'قيد التجهيز', ready: 'جاهز', delivered: 'تم التسليم', cancelled: 'ملغى' },
-  messages: { false: 'غير مقروءة', true: 'تمت المعالجة' }
+  messages: { false: 'غير مقروءة', true: 'تمت المعالجة' },
+  card_requests: { new: 'طلب جديد', printed: 'تمت الطباعة', delivered: 'تم التسليم', cancelled: 'ملغى' }
 };
+const TABLE = { bookings: 'bookings', messages: 'messages', orders: 'orders', cards: 'card_requests' };
 const ST_CLS = { pending: 'bg-tang/15 text-tang', confirmed: 'bg-brand/10 text-brand', done: 'bg-leaf/15 text-leaf', cancelled: 'bg-slate-100 text-slate-500',
-  new: 'bg-tang/15 text-tang', preparing: 'bg-sun/30 text-amber-700', ready: 'bg-brand/10 text-brand', delivered: 'bg-leaf/15 text-leaf', false: 'bg-tang/15 text-tang', true: 'bg-leaf/15 text-leaf' };
+  printed: 'bg-brand/10 text-brand', new: 'bg-tang/15 text-tang', preparing: 'bg-sun/30 text-amber-700', ready: 'bg-brand/10 text-brand', delivered: 'bg-leaf/15 text-leaf', false: 'bg-tang/15 text-tang', true: 'bg-leaf/15 text-leaf' };
 const PET = { cat: 'قط', dog: 'كلب', bird: 'طائر', other: 'أخرى' };
 const svcName = id => (SERVICES.find(s => s.id === id) || { ar: { title: id } }).ar.title;
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -130,11 +179,12 @@ function setTab(t) {
   tab = t;
   document.querySelectorAll('.tab').forEach(b => b.className = `tab h-10 px-4 rounded-xl font-bold ${b.dataset.tab === t ? 'bg-brand text-white' : 'bg-white text-slate-600'}`);
   $('#fDate').classList.toggle('hidden', t !== 'bookings');
-  const opts = Object.entries(STATUS[t]).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  const opts = Object.entries(STATUS[TABLE[t]]).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('#fStatus').innerHTML = `<option value="">كل الحالات</option>` + (t === 'bookings' ? '<option value="active" selected>القادمة (غير ملغاة)</option>' : '') + opts;
   load(); stats();
 }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.goto)));
 $('#refreshBtn').addEventListener('click', () => { load(); stats(); });
 $('#fDate').addEventListener('change', load);
 $('#fStatus').addEventListener('change', load);
@@ -145,6 +195,9 @@ async function stats() {
   $('#stToday').textContent = await c(sb.from('bookings').select('id', { count: 'exact', head: true }).eq('booking_date', t0).neq('status', 'cancelled'));
   $('#stPending').textContent = await c(sb.from('bookings').select('id', { count: 'exact', head: true }).eq('status', 'pending').gte('booking_date', t0));
   $('#stMsgs').textContent = await c(sb.from('messages').select('id', { count: 'exact', head: true }).eq('handled', false));
+  const nc = await c(sb.from('card_requests').select('id', { count: 'exact', head: true }).eq('status', 'new'));
+  $('#stCards').textContent = nc;
+  $('#cardsBadge').textContent = nc; $('#cardsBadge').classList.toggle('hidden', !nc);
 }
 
 async function load() {
@@ -154,6 +207,9 @@ async function load() {
     if ($('#fDate').value) q = q.eq('booking_date', $('#fDate').value);
     else if (st === 'active' || st === '') q = q.gte('booking_date', todayISO());
     if (st === 'active') q = q.neq('status', 'cancelled'); else if (st) q = q.eq('status', st);
+  } else if (tab === 'cards') {
+    q = sb.from('card_requests').select(CARD_COLS).order('created_at', { ascending: false }).limit(100);
+    if (st) q = q.eq('status', st);
   } else if (tab === 'orders') {
     q = sb.from('orders').select('*').order('created_at', { ascending: false }).limit(200);
     if (st) q = q.eq('status', st);
@@ -165,9 +221,10 @@ async function load() {
   $('#listError').classList.toggle('hidden', !error);
   if (error) { $('#listError').textContent = 'تعذّر تحميل البيانات: ' + error.message; return; }
   $('#list').innerHTML = data.length ? data.map(row[tab]).join('') : '<p class="text-center text-slate-500 py-10">لا توجد بيانات.</p>';
+  if (tab === 'cards') { cardRows = Object.fromEntries(data.map(r => [r.id, r])); loadThumbs(data.map(r => r.id)); }
 }
 
-const select = (table, id, field, current) => `<select data-upd="${table}" data-id="${id}" data-field="${field}" class="h-9 rounded-lg border border-slate-200 px-2 bg-white text-sm">${Object.entries(STATUS[table]).map(([k, v]) => `<option value="${k}" ${String(current) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+const select = (table, id, field, current) => `<select data-upd="${TABLE[table] || table}" data-id="${id}" data-field="${field}" class="h-9 rounded-lg border border-slate-200 px-2 bg-white text-sm">${Object.entries(STATUS[TABLE[table] || table]).map(([k, v]) => `<option value="${k}" ${String(current) === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
 const contact = p => `<a href="tel:${esc(p)}" class="h-9 px-3 rounded-lg bg-brand/10 text-brand font-bold text-sm grid place-items-center" dir="ltr">${esc(p)}</a><a href="${wa(p)}" target="_blank" rel="noopener" class="h-9 px-3 rounded-lg bg-[#25D366] text-white font-bold text-sm grid place-items-center">واتساب</a>`;
 
 const row = {
@@ -182,6 +239,15 @@ const row = {
       <div class="text-xs text-slate-500">${fmtDT(o.created_at)} · ${o.method === 'delivery' ? 'توصيل: ' + esc(o.area || '') + ' — ' + esc(o.address || '') : 'استلام من العيادة'}</div></div>
       <div class="flex flex-wrap gap-2 items-center"><b class="text-brand">${Number(o.total).toFixed(2)} د.أ</b><span class="rounded-full px-2.5 py-1 text-xs font-bold ${ST_CLS[o.status]}">${STATUS.orders[o.status]}</span>${select('orders', o.id, 'status', o.status)}${contact(o.phone)}</div></div>
     <ul class="mt-3 text-sm text-slate-600 space-y-1">${(o.items || []).map(i => `<li>• ${esc(i.name)} × ${i.qty} = ${(i.qty * i.price).toFixed(2)} د.أ</li>`).join('')}</ul></article>`,
+  cards: r => `<article class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
+    <div class="w-16 h-20 rounded-xl bg-sand overflow-hidden grid place-items-center shrink-0 text-2xl" data-thumb="${r.id}">🐱</div>
+    <div class="flex-1 min-w-[200px]"><b class="text-brand-navy text-lg">${esc(r.cat_name_ar)} · <span dir="ltr">${esc(r.cat_name_en)}</span></b> <span class="text-xs text-slate-400" dir="ltr">${esc(r.ref)}</span>
+      <div class="text-sm text-slate-600">${esc(r.breed)} · ${r.sex === 'female' ? 'أنثى' : 'ذكر'}${r.birth_date ? ' · ' + esc(r.birth_date) : ''}</div>
+      <div class="text-sm text-slate-500">${esc(r.owner_name)}${r.city ? ' · ' + esc(r.city) : ''} · <span class="text-xs">${fmtDT(r.created_at)}</span></div>
+      ${r.notes ? `<div class="text-sm text-slate-500 mt-1">📝 ${esc(r.notes)}</div>` : ''}</div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <button type="button" data-open-card="${r.id}" class="h-9 px-4 rounded-lg bg-brand text-white font-bold text-sm">🪪 معاينة وإنشاء PDF</button>
+      <span class="rounded-full px-2.5 py-1 text-xs font-bold ${ST_CLS[r.status]}">${STATUS.card_requests[r.status]}</span>${select('cards', r.id, 'status', r.status)}${contact(r.phone)}</div></article>`,
   messages: m => `<article class="bg-white rounded-2xl p-4 shadow-sm">
     <div class="flex flex-wrap gap-3 justify-between items-center"><div><b class="text-brand-navy">${esc(m.name)}</b><div class="text-xs text-slate-500">${fmtDT(m.created_at)}</div></div>
       <div class="flex flex-wrap gap-2 items-center">${select('messages', m.id, 'handled', m.handled)}${contact(m.phone)}</div></div>
@@ -196,6 +262,94 @@ document.addEventListener('change', async e => {
   s.disabled = false;
   if (error) alert('تعذّر الحفظ: ' + error.message); else { load(); stats(); }
 });
+
+/* ==================== بطاقات القطط ==================== */
+const CARD_COLS = 'id,ref,cat_name_ar,cat_name_en,title,breed,sex,birth_date,birth_place,color,eye_color,favorite_food,hobby,owner_name,phone,city,notes,card_data,status,created_at';
+let cardRows = {}, ce = null;
+
+async function loadThumbs(ids) {
+  for (const id of ids.slice(0, 40)) {
+    const { data } = await sb.from('card_requests').select('photo').eq('id', id).single();
+    const box = document.querySelector(`[data-thumb="${id}"]`);
+    if (data && data.photo && box) { box.innerHTML = `<img src="${data.photo}" alt="" class="w-full h-full object-cover">`; if (cardRows[id]) cardRows[id].photo = data.photo; }
+  }
+}
+
+const CE_FIELDS = [
+  ['nameAr', 'الاسم بالعربي'], ['nameEn', 'الاسم بالإنجليزي'], ['titleEn', 'اللقب', 2], ['idNo', 'رقم الهوية'],
+  ['breed', 'السلالة'], ['sex', 'الجنس'], ['dob', 'تاريخ الميلاد', 1, 'date'], ['pob', 'مكان الولادة'],
+  ['color', 'اللون'], ['eyes', 'لون العيون'], ['owner', 'المالك', 2], ['contact', 'رقم التواصل'], ['city', 'المدينة'],
+  ['issue', 'تاريخ الإصدار', 1, 'date'], ['food', 'الطعام المفضل'], ['hobby', 'الهواية', 2], ['qrText', 'رابط QR (فارغ = موقع المركز)', 2]
+];
+
+function ceScale() {
+  if (!ce) return;
+  [['#ceFront', ce.front], ['#ceBack', ce.back]].forEach(([w, card]) => { card.style.transform = `scale(${$(w).clientWidth / CatCard.W})`; });
+}
+function ceRender() { CatCard.render(ce.front, ce.data); CatCard.render(ce.back, ce.data); }
+
+async function openCardEditor(id) {
+  let r = cardRows[id];
+  $('#ceMsg').textContent = 'جارٍ تحميل الصورة…';
+  if (!r.photo) {
+    const { data, error } = await sb.from('card_requests').select('photo').eq('id', id).single();
+    if (error) { alert('تعذّر تحميل الطلب: ' + error.message); return; }
+    r.photo = data.photo;
+  }
+  ce = { id, row: r, data: CatCard.fromRequest(r), front: CatCard.create('front'), back: CatCard.create('back') };
+  $('#ceTitle').textContent = `بطاقة ${r.cat_name_ar} · ${r.cat_name_en}`;
+  $('#ceSub').textContent = `${r.ref} · ${r.owner_name} · ${r.phone}`;
+  $('#ceFront').replaceChildren(ce.front); $('#ceBack').replaceChildren(ce.back);
+  $('#ceFields').innerHTML = CE_FIELDS.map(([k, l, span, type]) => `<label class="block ${span === 2 ? 'col-span-2' : ''}"><span class="text-xs font-bold text-slate-500">${l}</span>
+    <input data-cf="${k}" type="${type || 'text'}" value="${esc(ce.data[k])}" class="mt-0.5 w-full h-10 rounded-lg border border-slate-200 px-2 text-sm focus:border-brand outline-none" ${['nameEn', 'idNo', 'contact', 'qrText'].includes(k) ? 'dir="ltr"' : ''}></label>`).join('');
+  document.querySelectorAll('[data-ce]').forEach(i => { i.value = ce.data[i.dataset.ce]; });
+  $('#cardEditor').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  ceScale(); ceRender();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ceRender);
+  $('#ceMsg').textContent = 'عدّل ما تريد، ثم نزّل ملف PDF للطباعة.';
+}
+function closeCardEditor() { $('#cardEditor').classList.add('hidden'); document.body.style.overflow = ''; ce = null; }
+
+$('#cardEditor').addEventListener('input', e => {
+  if (!ce) return;
+  const f = e.target.dataset.cf, r = e.target.dataset.ce;
+  if (f) ce.data[f] = f === 'nameEn' ? e.target.value.toUpperCase() : e.target.value;
+  if (r) ce.data[r] = parseFloat(e.target.value);
+  if (f || r) ceRender();
+});
+$('#cardEditor').addEventListener('click', e => { if (e.target.closest('[data-ce-close]') || e.target === $('#cardEditor').firstElementChild) closeCardEditor(); });
+window.addEventListener('resize', ceScale);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ce) closeCardEditor(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-open-card]'); if (b) openCardEditor(b.dataset.openCard); });
+
+async function ceSave(markPrinted) {
+  const { photo, ...cardData } = ce.data;
+  const upd = { card_data: cardData };
+  if (markPrinted && ce.row.status === 'new') upd.status = 'printed';
+  const { error } = await sb.from('card_requests').update(upd).eq('id', ce.id);
+  if (error) { $('#ceMsg').textContent = 'تعذّر الحفظ: ' + error.message; return false; }
+  ce.row.card_data = cardData; if (upd.status) ce.row.status = upd.status;
+  return true;
+}
+async function cePdf(which) {
+  if (!ce) return;
+  const btns = document.querySelectorAll('#cardEditor button'); btns.forEach(b => b.disabled = true);
+  $('#ceMsg').textContent = 'جارٍ إنشاء ملف PDF…';
+  try {
+    const cards = which === 'front' ? [ce.front] : which === 'back' ? [ce.back] : [ce.front, ce.back];
+    const suffix = which === 'both' ? '' : '-' + which;
+    await CatCard.toPdf(cards, CatCard.fileBase(ce.data) + suffix + '.pdf');
+    const saved = await ceSave(true);
+    $('#ceMsg').textContent = saved ? '✓ تم تنزيل الملف وحُفظت البطاقة (الحالة: تمت الطباعة).' : $('#ceMsg').textContent;
+    load(); stats();
+  } catch (err) { $('#ceMsg').textContent = 'تعذّر إنشاء الملف: ' + err.message; }
+  btns.forEach(b => b.disabled = false);
+}
+$('#cePdfBoth').addEventListener('click', () => cePdf('both'));
+$('#cePdfFront').addEventListener('click', () => cePdf('front'));
+$('#cePdfBack').addEventListener('click', () => cePdf('back'));
+$('#ceSave').addEventListener('click', async () => { if (await ceSave(false)) { $('#ceMsg').textContent = '✓ حُفظت التعديلات.'; load(); } });
 </script>
 </body>
 </html>

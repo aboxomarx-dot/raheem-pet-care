@@ -56,6 +56,33 @@ create table if not exists public.messages (
   created_at  timestamptz not null default now()
 );
 
+-- ---------- 3b) طلبات بطاقة هوية القطط ----------
+-- الصورة تُحفظ داخل الطلب نفسه (JPEG مصغّر بصيغة data URL) حتى تبقى خاضعة لنفس صلاحيات الصف
+create table if not exists public.card_requests (
+  id             uuid primary key default gen_random_uuid(),
+  ref            text unique not null check (ref ~ '^RPC-[0-9]{4}-[0-9]{4}$'),
+  cat_name_ar    text not null check (char_length(cat_name_ar) between 1 and 30),
+  cat_name_en    text not null check (char_length(cat_name_en) between 1 and 30),
+  title          text check (char_length(title) <= 40),
+  breed          text not null check (char_length(breed) between 1 and 40),
+  sex            text not null check (sex in ('male','female')),
+  birth_date     date,
+  birth_place    text check (char_length(birth_place) <= 30),
+  color          text check (char_length(color) <= 30),
+  eye_color      text check (char_length(eye_color) <= 30),
+  favorite_food  text check (char_length(favorite_food) <= 30),
+  hobby          text check (char_length(hobby) <= 30),
+  owner_name     text not null check (char_length(owner_name) between 2 and 60),
+  phone          text not null check (phone ~ '^\+?[0-9]{9,13}$'),
+  city           text check (char_length(city) <= 30),
+  notes          text check (char_length(notes) <= 400),
+  photo          text not null check (photo like 'data:image/jpeg;base64,%' and char_length(photo) <= 1500000),
+  card_data      jsonb,                     -- تعديلات الإدارة على البطاقة قبل الطباعة
+  status         text not null default 'new' check (status in ('new','printed','delivered','cancelled')),
+  created_at     timestamptz not null default now()
+);
+create index if not exists card_requests_created_idx on public.card_requests (created_at desc);
+
 -- ---------- 4) موظفو العيادة (من يحق له فتح لوحة الإدارة) ----------
 create table if not exists public.staff (
   user_id  uuid primary key references auth.users (id) on delete cascade,
@@ -101,6 +128,17 @@ drop policy if exists "staff read messages" on public.messages;
 create policy "staff read messages" on public.messages for select to authenticated using (public.is_staff());
 drop policy if exists "staff update messages" on public.messages;
 create policy "staff update messages" on public.messages for update to authenticated using (public.is_staff()) with check (public.is_staff());
+
+alter table public.card_requests enable row level security;
+drop policy if exists "visitors create card requests" on public.card_requests;
+create policy "visitors create card requests" on public.card_requests
+  for insert to anon, authenticated with check (status = 'new' and card_data is null);
+drop policy if exists "staff read card requests" on public.card_requests;
+create policy "staff read card requests" on public.card_requests for select to authenticated using (public.is_staff());
+drop policy if exists "staff update card requests" on public.card_requests;
+create policy "staff update card requests" on public.card_requests for update to authenticated using (public.is_staff()) with check (public.is_staff());
+grant insert on public.card_requests to anon, authenticated;
+grant select, update on public.card_requests to authenticated;
 
 drop policy if exists "staff see themselves" on public.staff;
 create policy "staff see themselves" on public.staff for select to authenticated using (user_id = auth.uid());

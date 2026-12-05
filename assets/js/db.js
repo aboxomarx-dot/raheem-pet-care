@@ -44,6 +44,13 @@ const DB = (() => {
       return error ? fail(error) : { ok: true };
     },
 
+    /* طلب بطاقة هوية للقطة (الصورة ضمن الطلب) */
+    async createCardRequest(c) {
+      if (!sb) return { ok: false, offline: true };
+      const { error } = await sb.from('card_requests').insert(c);
+      return error ? fail(error) : { ok: true };
+    },
+
     async createMessage(m) {
       if (!sb) return { ok: false, offline: true };
       const { error } = await sb.from('messages').insert(m);
